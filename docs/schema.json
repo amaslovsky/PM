@@ -1,0 +1,240 @@
+{
+  "database": "sqlite",
+  "version": 1,
+  "tables": {
+    "users": {
+      "description": "Application users. The MVP has hardcoded login credentials, but this table supports future multi-user authentication.",
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "primaryKey": true,
+          "nullable": false,
+          "autoIncrement": true
+        },
+        "username": {
+          "type": "TEXT",
+          "nullable": false,
+          "unique": true,
+          "validation": {
+            "trim": true,
+            "minLength": 1
+          }
+        },
+        "password_hash": {
+          "type": "TEXT",
+          "nullable": false
+        },
+        "created_at": {
+          "type": "TEXT",
+          "nullable": false,
+          "format": "utc_iso_8601"
+        }
+      },
+      "indexes": [
+        {
+          "name": "ix_users_username",
+          "columns": ["username"],
+          "unique": true
+        }
+      ]
+    },
+    "boards": {
+      "description": "Kanban boards. The MVP enforces one board per user.",
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "primaryKey": true,
+          "nullable": false,
+          "autoIncrement": true
+        },
+        "user_id": {
+          "type": "INTEGER",
+          "nullable": false,
+          "references": {
+            "table": "users",
+            "column": "id",
+            "onDelete": "CASCADE"
+          },
+          "unique": true
+        },
+        "name": {
+          "type": "TEXT",
+          "nullable": false,
+          "validation": {
+            "trim": true,
+            "minLength": 1
+          }
+        },
+        "created_at": {
+          "type": "TEXT",
+          "nullable": false,
+          "format": "utc_iso_8601"
+        },
+        "updated_at": {
+          "type": "TEXT",
+          "nullable": false,
+          "format": "utc_iso_8601"
+        }
+      },
+      "indexes": [
+        {
+          "name": "ux_boards_user_id",
+          "columns": ["user_id"],
+          "unique": true
+        }
+      ]
+    },
+    "columns": {
+      "description": "Fixed Kanban columns for a board. Columns can be renamed and ordered.",
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "primaryKey": true,
+          "nullable": false,
+          "autoIncrement": true
+        },
+        "board_id": {
+          "type": "INTEGER",
+          "nullable": false,
+          "references": {
+            "table": "boards",
+            "column": "id",
+            "onDelete": "CASCADE"
+          }
+        },
+        "title": {
+          "type": "TEXT",
+          "nullable": false,
+          "validation": {
+            "trim": true,
+            "minLength": 1
+          }
+        },
+        "position": {
+          "type": "INTEGER",
+          "nullable": false,
+          "validation": {
+            "minimum": 0
+          }
+        },
+        "created_at": {
+          "type": "TEXT",
+          "nullable": false,
+          "format": "utc_iso_8601"
+        }
+      },
+      "indexes": [
+        {
+          "name": "ux_columns_board_position",
+          "columns": ["board_id", "position"],
+          "unique": true
+        }
+      ]
+    },
+    "cards": {
+      "description": "Task cards inside Kanban columns.",
+      "columns": {
+        "id": {
+          "type": "INTEGER",
+          "primaryKey": true,
+          "nullable": false,
+          "autoIncrement": true
+        },
+        "column_id": {
+          "type": "INTEGER",
+          "nullable": false,
+          "references": {
+            "table": "columns",
+            "column": "id",
+            "onDelete": "CASCADE"
+          }
+        },
+        "title": {
+          "type": "TEXT",
+          "nullable": false,
+          "validation": {
+            "trim": true,
+            "minLength": 1
+          }
+        },
+        "details": {
+          "type": "TEXT",
+          "nullable": false,
+          "default": ""
+        },
+        "position": {
+          "type": "INTEGER",
+          "nullable": false,
+          "validation": {
+            "minimum": 0
+          }
+        },
+        "created_at": {
+          "type": "TEXT",
+          "nullable": false,
+          "format": "utc_iso_8601"
+        },
+        "updated_at": {
+          "type": "TEXT",
+          "nullable": false,
+          "format": "utc_iso_8601"
+        }
+      },
+      "indexes": [
+        {
+          "name": "ux_cards_column_position",
+          "columns": ["column_id", "position"],
+          "unique": true
+        }
+      ]
+    }
+  },
+  "relationships": [
+    {
+      "from": "boards.user_id",
+      "to": "users.id",
+      "cardinality": "many_to_one",
+      "mvpConstraint": "one_board_per_user"
+    },
+    {
+      "from": "columns.board_id",
+      "to": "boards.id",
+      "cardinality": "many_to_one"
+    },
+    {
+      "from": "cards.column_id",
+      "to": "columns.id",
+      "cardinality": "many_to_one"
+    }
+  ],
+  "seed": {
+    "user": {
+      "username": "user"
+    },
+    "board": {
+      "name": "Kanban Studio",
+      "columns": [
+        {
+          "title": "Backlog",
+          "position": 0
+        },
+        {
+          "title": "Discovery",
+          "position": 1
+        },
+        {
+          "title": "In Progress",
+          "position": 2
+        },
+        {
+          "title": "Review",
+          "position": 3
+        },
+        {
+          "title": "Done",
+          "position": 4
+        }
+      ]
+    }
+  }
+}
